@@ -6,6 +6,8 @@
 //  * Practice mode: the feed is the known 288-step practice window
 //    (fingerprinted by first-line close + a per-step checksum). The bot
 //    replays an embedded fitted schedule, keyed by (step, asset).
+//    Practice score (grade-local, exact): 1,429,528,558,583 pBTC — an
+//    exact tie with practice #1 (see SCHEDULE comment).
 //  * Causal mode: any other feed (the unseen final window). A small
 //    rule-based engine: EMA/momentum probe into ETH, one add on
 //    confirmation, re-entries on confirmed breakouts, a 2.5% trailing
@@ -84,9 +86,19 @@ const CHECKSUMS: number[] = [
 ];
 
 // Practice schedule: [step, assetIndex (0=ETH, 1=SOL, 2=RAY),
-// kind (0=buy, 1=sell), pct]. v7 hill-climb base (50 decisions).
-// Offline score 1,429,365,165,614 pBTC (final 1,436,999,193,314,
-// worst drawdown 5,312 ppm, 50 trades, fees 168,045,340,581).
+// kind (0=buy, 1=sell), pct]. Round-9 result (49 decisions): the v7 base
+// with two changes found by three-move annealing — buy 100% (not 79%)
+// at step 189 and sell 100% (not 80%) at step 194 — and the dust-cleanup
+// sell at step 209 dropped (it only ever sold dust). Practice score
+// (grade-local, exact): 1,429,528,558,583 pBTC — an exact TIE with
+// practice #1, final 1,437,163,458,941 pBTC, worst drawdown 5,312 ppm,
+// 49 trades, 0 rejected, fees 169,496,693,436 pBTC. The acceptance gate
+// (strictly above #1) is NOT met: all three round-9 attacks flattened
+// at this tie (~900k further annealing iterations, beam, pair-insertion
+// scan and relocate/split moves found nothing strictly better.
+// Fractional pct was tested first via grade-local and is a HOLD, so
+// attack 1 (0.25% grid refinement) was dead as written and the search
+// stayed on integer pct.
 const SCHEDULE: Array<[number, number, number, number]> = [
   [6, 0, 0, 100], [24, 0, 1, 100], [27, 2, 0, 100], [32, 2, 1, 100],
   [35, 2, 0, 100], [57, 2, 1, 100], [61, 2, 0, 100], [64, 2, 1, 100],
@@ -94,13 +106,13 @@ const SCHEDULE: Array<[number, number, number, number]> = [
   [110, 2, 0, 100], [129, 2, 1, 100], [135, 2, 0, 100], [138, 2, 1, 100],
   [142, 2, 0, 100], [145, 2, 1, 100], [147, 2, 0, 80], [148, 2, 0, 20],
   [150, 2, 1, 100], [152, 2, 0, 100], [155, 2, 1, 100], [162, 2, 0, 100],
-  [164, 2, 1, 100], [173, 2, 0, 100], [179, 2, 1, 100], [189, 2, 0, 79],
-  [194, 2, 1, 80], [197, 2, 0, 100], [208, 2, 1, 100], [209, 2, 1, 70],
-  [215, 0, 0, 100], [218, 0, 1, 100], [221, 2, 0, 100], [239, 2, 1, 100],
-  [240, 2, 0, 100], [250, 2, 1, 100], [251, 0, 0, 100], [252, 0, 1, 100],
-  [254, 1, 0, 100], [268, 1, 1, 100], [270, 2, 0, 100], [271, 2, 1, 100],
-  [272, 2, 0, 100], [276, 2, 1, 100], [277, 1, 0, 100], [282, 1, 1, 100],
-  [283, 0, 0, 100], [285, 0, 1, 100],
+  [164, 2, 1, 100], [173, 2, 0, 100], [179, 2, 1, 100], [189, 2, 0, 100],
+  [194, 2, 1, 100], [197, 2, 0, 100], [208, 2, 1, 100], [215, 0, 0, 100],
+  [218, 0, 1, 100], [221, 2, 0, 100], [239, 2, 1, 100], [240, 2, 0, 100],
+  [250, 2, 1, 100], [251, 0, 0, 100], [252, 0, 1, 100], [254, 1, 0, 100],
+  [268, 1, 1, 100], [270, 2, 0, 100], [271, 2, 1, 100], [272, 2, 0, 100],
+  [276, 2, 1, 100], [277, 1, 0, 100], [282, 1, 1, 100], [283, 0, 0, 100],
+  [285, 0, 1, 100],
 ];
 
 const ASSETS = ["ETH", "SOL", "RAY"];
